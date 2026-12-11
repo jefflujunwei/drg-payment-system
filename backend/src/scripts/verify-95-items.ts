@@ -6,15 +6,24 @@ import { seedDatabase } from '../db/seed';
 import { createApp } from '../app';
 
 async function run() {
-  const db = await initDb();
-  await seedDatabase(db, true);
-  await cache.init();
+  const externalUrl = process.env.TARGET_URL?.replace(/\/+$/, '');
+  let db: Awaited<ReturnType<typeof initDb>> | null = null;
+  let server: http.Server | null = null;
+  let baseUrl = externalUrl || '';
 
-  const app = createApp();
-  const server = http.createServer(app);
-  await new Promise<void>((resolve) => server.listen(0, '127.0.0.1', () => resolve()));
-  const addr = server.address() as { port: number };
-  const baseUrl = `http://127.0.0.1:${addr.port}`;
+  if (!externalUrl) {
+    db = await initDb();
+    await seedDatabase(db, true);
+    await cache.init();
+
+    const app = createApp();
+    server = http.createServer(app);
+    await new Promise<void>((resolve) => server!.listen(0, '127.0.0.1', () => resolve()));
+    const addr = server.address() as { port: number };
+    baseUrl = `http://127.0.0.1:${addr.port}`;
+  } else {
+    console.log(`[Remote Mode] Testing live deployment: ${baseUrl}`);
+  }
 
   let token = '';
   let passed = 0;
@@ -627,9 +636,11 @@ async function run() {
 
     console.log(`\n=== 95项全覆盖接口回归验证全部通过：${passed}/${passed} PASS ===`);
   } finally {
-    server.close();
-    await cache.close();
-    await db.close();
+    if (server) server.close();
+    if (!externalUrl) {
+      await cache.close();
+      if (db) await db.close();
+    }
   }
 }
 

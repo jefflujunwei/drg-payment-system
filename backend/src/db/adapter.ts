@@ -35,8 +35,12 @@ class MySqlAdapter implements DbAdapter {
     });
   }
 
+  private normalizeParams(params: SqlParam[]): any[] {
+    return params.map((p) => (p === undefined ? null : typeof p === 'boolean' ? (p ? 1 : 0) : p));
+  }
+
   async query<T = Record<string, any>>(sql: string, params: SqlParam[] = []): Promise<T[]> {
-    const [rows] = await this.pool.query(sql, params);
+    const [rows] = await this.pool.query(sql, this.normalizeParams(params));
     return rows as T[];
   }
 
@@ -46,7 +50,7 @@ class MySqlAdapter implements DbAdapter {
   }
 
   async execute(sql: string, params: SqlParam[] = []): Promise<{ affectedRows: number }> {
-    const [res] = await this.pool.execute(sql, params);
+    const [res] = await this.pool.query(sql, this.normalizeParams(params));
     const header = res as mysql.ResultSetHeader;
     return { affectedRows: header.affectedRows ?? 0 };
   }
