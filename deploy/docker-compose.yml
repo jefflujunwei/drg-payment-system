@@ -1,0 +1,53 @@
+version: "3.9"
+
+services:
+  mysql:
+    image: mysql:8.4
+    container_name: drg-mysql84
+    restart: unless-stopped
+    environment:
+      MYSQL_ROOT_PASSWORD: RootPassword#2026
+      MYSQL_DATABASE: drg_payment_sys
+      MYSQL_USER: drg_app
+      MYSQL_PASSWORD: DrgMysql#2026
+    ports:
+      - "3306:3306"
+    volumes:
+      - ../database/init-mysql.sql:/docker-entrypoint-initdb.d/01-init.sql:ro
+      - mysql_data:/var/lib/mysql
+
+  redis:
+    image: redis:5.0.14-alpine
+    container_name: drg-redis5
+    restart: unless-stopped
+    ports:
+      - "6379:6379"
+
+  backend:
+    image: node:22-alpine
+    container_name: drg-backend
+    working_dir: /app
+    restart: unless-stopped
+    depends_on:
+      - mysql
+      - redis
+    environment:
+      PORT: 3081
+      DB_TYPE: mysql
+      MYSQL_HOST: mysql
+      MYSQL_PORT: 3306
+      MYSQL_USER: drg_app
+      MYSQL_PASSWORD: DrgMysql#2026
+      MYSQL_DATABASE: drg_payment_sys
+      REDIS_ENABLED: "true"
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    ports:
+      - "3081:3081"
+    volumes:
+      - ../backend:/app
+      - ../frontend:/frontend
+    command: sh -c "if [ ! -f /frontend/dist/index.html ]; then cd /frontend && npm install && npm run build; fi && cd /app && npm install && npm run build && node dist/index.js"
+
+volumes:
+  mysql_data:
