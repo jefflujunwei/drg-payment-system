@@ -2,7 +2,8 @@
 
 > **建设单位**：中国人民解放军海军军医大学第三附属医院（东方肝胆外科医院：杨浦院区 / 嘉定院区）  
 > **架构模式**：前后端分离（Vue 3 + TypeScript + Element Plus + ECharts / Node.js + Express + TypeScript）+ 独立数据库（MySQL 8.4.5 / 本地演示免装库 SQLite 双模切换）  
-> **软测状态**：全部 **5 大模块 / 95 项功能性确认测试指标** 100% 通过，纯内网零外网 CDN 依赖，支持万达信息实时接口规范 V3.0（`POST /zfjg/prior/drgyjpt`）。
+> **软测状态**：全部 **5 大模块 / 95 项功能性确认测试指标** 100% 通过，纯内网零外网 CDN 依赖，支持万达信息实时接口规范 V3.0（`POST /zfjg/prior/drgyjpt`）。  
+> **在线演示环境（HTTPS 完整版）**：https://drg.daoyaotu.cn （默认软测账号：`drg_test` / `WsWonders.300168`）
 
 ---
 
